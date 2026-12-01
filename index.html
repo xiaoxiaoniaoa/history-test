@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>测一测 | 你的灵魂对应哪位历史人物</title>
+<style>
+/* ===== 基础变量 ===== */
+:root{
+  --ink:#2A2724;
+  --ink-2:#5C544C;
+  --muted:#8E857A;
+  --paper:#FBF6EF;
+  --card:#FFFDFA;
+  --line:#ECE3D7;
+  --accent:#C25B3B;
+  --accent-2:#E0985F;
+  --accent-soft:#F8E6DC;
+  --green:#5E7F6D;
+  --green-soft:#E4EDE7;
+  --radius:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0;padding:0;
+  width:100%;max-width:100%;
+  overflow-x:hidden;                 /* 防止出现横向滚动条 */
+  -webkit-text-size-adjust:100%;      /* iOS 转屏/横屏时字号不被放大 */
+  overscroll-behavior-x:none;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(900px 500px at 12% -8%, #FBE7D8 0%, rgba(251,231,216,0) 62%),
+    radial-gradient(760px 520px at 100% 8%, #E3ECE6 0%, rgba(227,236,230,0) 60%),
+    linear-gradient(180deg,#FCF8F2 0%,#F6EEE5 100%);
+  background-attachment:fixed;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+/* 标题用衬线类；纯系统字体栈，不加载任何外部字体 */
+.serif{font-family:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong","STZhongsong","SimSun",Georgia,serif;}
+
+/* ===== 布局 ===== */
+.wrap{
+  width:100%;max-width:760px;margin:0 auto;padding:28px 20px 56px;
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+}
+.screen{display:none;}
+.screen.on{display:block;animation:screenIn .5s cubic-bezier(.2,.7,.3,1) both;}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* ===== 启动页 ===== */
+.start{text-align:center;padding:18px 0 8px;}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 16px;border-radius:999px;
+  background:rgba(255,255,255,.74);border:1px solid var(--line);
+  font-size:13px;color:var(--ink-2);letter-spacing:.3px;
+  box-shadow:0 6px 18px -12px rgba(90,60,30,.4);
+}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;}
+h1{
+  font-size:clamp(28px,6.4vw,44px);line-height:1.28;margin:22px 0 14px;
+  font-weight:900;letter-spacing:.5px;
+}
+h1 .bar{display:block;font-size:.46em;font-weight:500;color:var(--muted);letter-spacing:2px;margin-bottom:10px;}
+.lead{color:var(--ink-2);font-size:15.5px;line-height:1.9;margin:0 auto;max-width:520px;}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0 32px;}
+.chip{
+  padding:9px 15px;border-radius:999px;font-size:13px;
+  background:rgba(255,255,255,.7);border:1px solid var(--line);color:var(--ink-2);
+}
+.chip b{color:var(--accent);font-weight:700;}
+
+/* ===== 按钮 ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:15px 38px;border:none;border-radius:999px;cursor:pointer;
+  font-size:16px;font-weight:600;color:#fff;letter-spacing:.5px;
+  touch-action:manipulation; /* 去掉移动端点击 300ms 延迟 */
+  background:linear-gradient(135deg,#C25B3B,#D9824E);
+  box-shadow:0 14px 28px -14px rgba(194,91,59,.75);
+  transition:transform .22s cubic-bezier(.2,.7,.3,1),box-shadow .22s,filter .22s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 32px -14px rgba(194,91,59,.85);filter:brightness(1.03);}
+.btn:active{transform:translateY(0) scale(.985);}
+.btn.ghost{
+  background:transparent;color:var(--ink-2);border:1px solid var(--line);
+  box-shadow:none;font-weight:500;padding:13px 24px;font-size:14.5px;
+}
+.btn.ghost:hover{background:#fff;border-color:#DFD3C4;color:var(--ink);}
+.btn.small{padding:11px 22px;font-size:14px;}
+.hint{font-size:12.5px;color:var(--muted);margin-top:18px;letter-spacing:.3px;}
+
+/* ===== 答题页 ===== */
+.qhead{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;}
+.qhead .t{font-size:13px;color:var(--muted);letter-spacing:1px;}
+.qhead .n{font-size:13px;color:var(--ink-2);font-weight:600;letter-spacing:.5px;}
+.track{height:6px;border-radius:99px;background:#EDE3D6;overflow:hidden;}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#E0985F,#C25B3B);transition:width .45s cubic-bezier(.2,.7,.3,1);}
+.card{
+  background:rgba(255,253,250,.92);border:1px solid var(--line);border-radius:var(--radius);
+  padding:28px 26px;margin-top:22px;
+  box-shadow:0 26px 60px -40px rgba(90,55,30,.5), 0 1px 0 #fff inset;
+  backdrop-filter:blur(8px);
+}
+.qno{font-size:12px;color:var(--accent);letter-spacing:2px;font-weight:700;}
+.qtext{
+  font-size:clamp(19px,4.4vw,23px);line-height:1.62;font-weight:700;
+  margin:10px 0 20px;
+}
+.opts{display:grid;gap:11px;}
+.opt{
+  display:flex;align-items:flex-start;gap:13px;
+  padding:15px 16px;border-radius:15px;cursor:pointer;text-align:left;
+  background:var(--card);border:1px solid #EFE6DA;
+  font-size:15px;line-height:1.6;color:var(--ink-2);
+  transition:transform .18s cubic-bezier(.2,.7,.3,1),background .18s,border-color .18s,box-shadow .18s;
+  user-select:none;-webkit-user-select:none;
+  touch-action:manipulation; /* 点选项立即响应 */
+}
+.opt:hover{transform:translateX(3px);border-color:#E3D3C2;background:#fff;box-shadow:0 10px 22px -18px rgba(90,55,30,.6);}
+.opt:active{transform:scale(.985);}
+.opt .k{
+  flex:none;width:26px;height:26px;border-radius:9px;margin-top:1px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:700;color:#A9906F;
+  background:#F6EFE4;border:1px solid #EADFCF;
+  transition:all .18s;
+}
+.opt.sel{
+  background:var(--accent-soft);border-color:#E7B69C;color:var(--ink);
+  box-shadow:0 12px 26px -20px rgba(194,91,59,.9);
+}
+.opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff;}
+.opt.sel::after{
+  content:"✓";margin-left:auto;font-size:14px;color:var(--accent);font-weight:700;align-self:center;
+}
+.qfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px;}
+.qfoot .tip{font-size:12.5px;color:var(--muted);}
+
+/* ===== 结果页 ===== */
+.res{text-align:center;padding-top:6px;}
+.res .lab{font-size:12.5px;letter-spacing:3px;color:var(--muted);}
+.hero{
+  margin-top:14px;padding:26px 20px 22px;border-radius:26px;
+  background:linear-gradient(180deg,#FFFDF9,#FBF3E9);
+  border:1px solid var(--line);
+  box-shadow:0 30px 70px -50px rgba(90,55,30,.7);
+  position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -40px -70px auto;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(224,152,95,.22),rgba(224,152,95,0) 68%);
+}
+.hero .name{font-size:clamp(38px,10vw,56px);font-weight:900;letter-spacing:4px;line-height:1.2;margin:6px 0 8px;}
+.hero .role{font-size:14.5px;color:var(--accent);letter-spacing:1px;}
+.hero .seal{
+  margin:16px auto 0;display:inline-block;padding:5px 12px;border-radius:6px;
+  font-size:11.5px;letter-spacing:3px;color:#fff;background:#B5513A;opacity:.9;
+  box-shadow:0 6px 14px -10px rgba(181,81,58,.9);
+}
+.traits{margin:26px 0 8px;display:grid;gap:14px;text-align:left;}
+.trait .rowline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);}
+.trait .rowline .l,.trait .rowline .r{letter-spacing:.5px;}
+.trait .rowline .on{color:var(--ink);font-weight:700;}
+.trait .rowline .on em{font-style:normal;margin-left:6px;font-size:13px;font-weight:700;color:var(--accent);}
+.trait .bar{height:7px;border-radius:99px;background:#EDE4D7;overflow:hidden;margin-top:7px;display:flex;}
+.trait .bar.rev{justify-content:flex-end;}
+.trait .bar > b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#E0A96F,#C25B3B);width:0;transition:width .8s cubic-bezier(.2,.7,.3,1);}
+
+.block{
+  text-align:left;margin-top:18px;padding:22px 22px 20px;border-radius:20px;
+  background:rgba(255,255,255,.86);border:1px solid var(--line);
+  box-shadow:0 22px 50px -46px rgba(90,55,30,.6);
+}
+.block h3{
+  font-size:13px;letter-spacing:2px;color:var(--accent);margin:0 0 10px;font-weight:700;
+}
+.block p{margin:0;font-size:15.5px;line-height:1.95;color:var(--ink-2);}
+.block.egg h3{color:var(--green);}
+.block.egg{background:linear-gradient(180deg,#FBFDFA,#F4F9F5);border-color:#DDE9E0;}
+
+.slogan{
+  margin-top:20px;padding:22px;border-radius:20px;text-align:center;
+  border:1px dashed #E2C9B6;background:rgba(255,252,247,.9);
+}
+.slogan .q{font-size:clamp(18px,4.6vw,22px);font-weight:700;line-height:1.6;letter-spacing:1px;}
+.slogan .cap{font-size:12px;color:var(--muted);margin-top:8px;letter-spacing:1px;}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px;}
+.disclaimer{font-size:12px;color:var(--muted);line-height:1.8;margin-top:26px;text-align:center;}
+
+/* ===== 提示条 ===== */
+.toast{
+  position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);
+  background:rgba(42,39,36,.92);color:#fff;font-size:13.5px;letter-spacing:.5px;
+  padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;
+  transition:opacity .28s,transform .28s;z-index:99;
+}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+
+/* ===== 小屏适配 ===== */
+@media (max-width:520px){
+  .wrap{padding:20px 16px 44px;}
+  .card{padding:22px 18px;border-radius:18px;}
+  .opt{padding:14px 14px;font-size:14.5px;}
+  .hero{padding:22px 14px 18px;}
+  .btn{width:100%;padding:15px 20px;}
+  .btn.ghost{width:auto;}
+  .actions{flex-direction:column-reverse;align-items:stretch;}
+  .qfoot .tip{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 视图：启动页 ===== -->
+  <section class="screen on" id="scStart">
+    <div class="start">
+      <div class="eyebrow"><i></i>趣味人格测试 · 不需要任何历史知识</div>
+      <h1 class="serif"><span class="bar">测 一 测</span>你的灵魂对应<br>哪位历史人物</h1>
+      <p class="lead">40 道生活场景题，问的全是小事：闹钟响第二遍的反应、临时被喊出门、被人误会时的那口气。<br>凭第一反应选，答案没有对错。</p>
+      <div class="chips">
+        <span class="chip"><b>40</b> 道场景题</span>
+        <span class="chip">约 <b>4</b> 分钟</span>
+        <span class="chip"><b>12</b> 种人格结果</span>
+      </div>
+      <button class="btn" id="btnStart">开始测试</button>
+      <p class="hint">选完自动翻到下一题 · 随时可以回看上一题</p>
+    </div>
+  </section>
+
+  <!-- ===== 视图：答题页 ===== -->
+  <section class="screen" id="scQuiz">
+    <div class="qhead">
+      <span class="t">灵魂坐标 · 正在测量</span>
+      <span class="n" id="qCount">1 / 40</span>
+    </div>
+    <div class="track"><div class="fill" id="qFill"></div></div>
+    <div class="card">
+      <div class="qno" id="qNo">Q 01</div>
+      <div class="qtext serif" id="qText"></div>
+      <div class="opts" id="qOpts"></div>
+      <div class="qfoot">
+        <button class="btn ghost small" id="btnPrev">上一题</button>
+        <span class="tip" id="qTip">选一个最像你的，自动进入下一题</span>
+        <button class="btn small" id="btnFinish" style="display:none">看看我的结果</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 视图：结果页 ===== -->
+  <section class="screen" id="scResult">
+    <div class="res">
+      <div class="lab">你 的 本 命 历 史 人 物</div>
+      <div class="hero">
+        <div class="name serif" id="rName">—</div>
+        <div class="role" id="rRole"></div>
+        <div class="seal">灵 魂 匹 配 度 9 9 %</div>
+      </div>
+
+      <div class="traits" id="rTraits"></div>
+
+      <div class="block">
+        <h3>为什么是你</h3>
+        <p id="rWhy"></p>
+      </div>
+      <div class="block egg">
+        <h3>你的隐藏特质小彩蛋</h3>
+        <p id="rEgg"></p>
+      </div>
+
+      <div class="slogan">
+        <div class="q serif" id="rSlogan"></div>
+        <div class="cap">这句话可以直接复制，发出去</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="btnCopy">复制这句话去分享</button>
+        <button class="btn ghost" id="btnAgain">重新测试</button>
+      </div>
+      <p class="disclaimer">本测试只取人物的气质与行事风格做趣味匹配，不涉及历史评价。<br>结果仅供娱乐，你比任何一个标签都更复杂。</p>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 1. 四维倾向图案：行动/审慎、理性/感性、破格/秩序、外放/内守 ===== */
+const PAT = {
+  冲: [ 1,  1,  1,  1],  // 直接、果断、爱往外走
+  稳: [ 1,  1, -1, -1],  // 踏实、按步骤、不声张
+  淡: [-1, -1,  1,  1],  // 松弛、不较劲、爱自由
+  灵: [-1, -1,  1, -1],  // 灵感、敏感、自己待着
+  燃: [ 1, -1,  1,  1],  // 热情、凭感觉冲、爱热闹
+  谋: [-1,  1, -1,  1],  // 盘算、看人、会周旋
+  察: [-1,  1,  1, -1],  // 旁观、看穿、不参与
+  和: [-1, -1, -1,  1],  // 随和、顾人情绪、不出头
+  义: [ 1, -1, -1,  1],  // 护人、讲义气、认死理
+  静: [-1,  1, -1, -1]   // 沉住气、理性、自己消化
+};
+
+/* ===== 2. 40 道场景题 ===== */
+const QS = [
+  { q:'早上闹钟响到第二遍，你的第一反应是——',
+    o:[['一骨碌坐起来，边洗漱边想今天先办哪件事','冲'],
+       ['再躺五分钟，脑子里已经把清单排好了','静'],
+       ['赖到最后一秒，然后抓起东西小跑出门','淡'],
+       ['躺着不动，先跟自己说两句悄悄话才起床','灵']] },
+  { q:'朋友临时喊你：半小时后出门玩——',
+    o:[['一句“来”，抓起外套就走','燃'],
+       ['先问清去哪、几个人、几点回','谋'],
+       ['想去，但一想到没洗头就纠结到超时','灵'],
+       ['说下次吧，一个人待着更舒服','察']] },
+  { q:'逛超市，本来只打算买三样东西——',
+    o:[['严格照清单，多一样都不拿','稳'],
+       ['清单在手，看到新奇口味照样往车里塞','燃'],
+       ['走到哪看到哪，最后拎回一大袋','淡'],
+       ['在货架前站很久，比价格、翻配料表','静']] },
+  { q:'组里要做一个没人做过的新方案，你会——',
+    o:[['先把框架搭出来，跑通再说','冲'],
+       ['先找三个人聊一圈，听听各自的想法','谋'],
+       ['把旧资料翻一遍，找出最不容易出错的路径','静'],
+       ['心里已经有画面了，等别人说完再开口','灵']] },
+  { q:'跟人意见不合的时候——',
+    o:[['当场讲清楚，不怕气氛僵','冲'],
+       ['先听完，回去拿事实一条条对上','静'],
+       ['嘴上让一步，心里一个字都没认','察'],
+       ['只要不是大事，笑一下就翻篇','和']] },
+  { q:'深夜情绪突然低下去，你会——',
+    o:[['找人聊，把话全倒出来','燃'],
+       ['打开备忘录，一条条写清楚到底为什么','静'],
+       ['打开歌单，或者干脆出门走一圈','淡'],
+       ['什么都不做，躺着等它自己过去','察']] },
+  { q:'一件重要的事明天就要交——',
+    o:[['今天一定做完，宁可不睡','稳'],
+       ['拖到最后一刻，在压力里突然爆发','燃'],
+       ['早就做完了，只是没跟任何人说','静'],
+       ['先做最想做的部分，剩下的靠临场','灵']] },
+  { q:'一群人聚会时，你通常是——',
+    o:[['把场子炒热的那个','燃'],
+       ['默默收拾残局、照顾落单的那个','义'],
+       ['和两三个人窝在角落聊到很深的那个','静'],
+       ['全程在看，偶尔一句就戳中要害的那个','察']] },
+  { q:'手机屏幕碎了，你——',
+    o:[['现在就下单新的，或者直接去修','冲'],
+       ['先查价格、对比三家再决定','静'],
+       ['将就用，能亮就行','淡'],
+       ['心烦一整天，反复看那道裂纹','灵']] },
+  { q:'有人当面误会了你——',
+    o:[['立刻反驳，把话摊开','冲'],
+       ['解释一次，对方不信就算了','淡'],
+       ['心里堵很久，嘴上什么都不说','灵'],
+       ['先把对方情绪哄住，再慢慢讲','和']] },
+  { q:'你的房间和桌面——',
+    o:[['分类清楚，每样都有固定位置','稳'],
+       ['看着乱，但每样在哪你一清二楚','灵'],
+       ['常收拾，三天后又乱回去','燃'],
+       ['只留几样真正用得上的东西','察']] },
+  { q:'计划一周的旅行，你更想——',
+    o:[['行程排满，一天看三个地方','冲'],
+       ['只定机票和住处，其余到了再说','淡'],
+       ['提前找好本地小店和最值得看的角落','察'],
+       ['拉上一个人，边走边改计划','燃']] },
+  { q:'你更容易被哪种人吸引——',
+    o:[['敢说敢做、当场能定事的人','冲'],
+       ['稳、靠得住、从不出岔子的人','稳'],
+       ['有趣、脑子里总有怪想法的人','灵'],
+       ['会照顾人、把每个人情绪都顾到的人','和']] },
+  { q:'一群人聊起你完全不懂的话题——',
+    o:[['直接问，不装懂','冲'],
+       ['安静听着，抓关键词自己补','察'],
+       ['找空档把话题带到你熟的地方','谋'],
+       ['低头刷手机，等这轮过去','淡']] },
+  { q:'你答应了一件后来很麻烦的事——',
+    o:[['咬牙做完，一个字不吭','义'],
+       ['提前跟对方讲清楚，能退就退','静'],
+       ['拖到最后，靠临场补救','燃'],
+       ['做完之后补一句“下次别找我”','淡']] },
+  { q:'路边看到一只淋湿的小猫——',
+    o:[['直接抱回家','义'],
+       ['拍照发群，问谁愿意收养','谋'],
+       ['蹲着看一会儿，买点吃的给它','和'],
+       ['心里不忍，走过去，然后一整天想起它','灵']] },
+  { q:'做决定时，你更相信——',
+    o:[['第一直觉','灵'],
+       ['数据和证据','静'],
+       ['身边人的意见','和'],
+       ['自己以前踩过的坑','稳']] },
+  { q:'已经做完的活被临时改了要求——',
+    o:[['当场就问为什么','冲'],
+       ['点头，然后按新要求重做一遍','稳'],
+       ['心里翻个白眼，嘴上说没问题','灵'],
+       ['先问清最终标准，再动手','谋']] },
+  { q:'你生气的时候——',
+    o:[['说出来，让对方知道','冲'],
+       ['冷下来，话变少','察'],
+       ['忍着，回家自己消化','静'],
+       ['用玩笑盖过去','淡']] },
+  { q:'别人夸你——',
+    o:[['大方接住：“谢谢，我也觉得”','燃'],
+       ['连忙摆手：“哪有哪有”','和'],
+       ['心里记下来，回去偷偷开心很久','灵'],
+       ['笑着说谢谢，心里想他是不是有事求你','谋']] },
+  { q:'一个人吃饭，你最常——',
+    o:[['边吃边刷，吃到凉','淡'],
+       ['认真吃完，然后立刻去做事','稳'],
+       ['吃的时候脑子在跑别的','灵'],
+       ['一定要找个人一起，吃饭得有说话','燃']] },
+  { q:'一件旧东西你留了很多年——',
+    o:[['因为它还有用','稳'],
+       ['因为它有故事','义'],
+       ['早扔了，没什么好留','淡'],
+       ['收在箱子里，偶尔翻一次','察']] },
+  { q:'让你换一份工作的最大动力会是——',
+    o:[['钱和平台','谋'],
+       ['忍不了现在的氛围','燃'],
+       ['想试试自己到底能做到哪','冲'],
+       ['想找个能安静做事的地方','察']] },
+  { q:'有人在你面前哭——',
+    o:[['递纸，等他自己哭完','和'],
+       ['立刻问怎么了，顺手帮他把事解决','义'],
+       ['有点手足无措，只能陪着坐着','灵'],
+       ['先把他带到人少的地方','谋']] },
+  { q:'别人问你的意见，你通常——',
+    o:[['直说，不绕','冲'],
+       ['先肯定，再提建议','和'],
+       ['反问几个问题，让他自己想清楚','谋'],
+       ['说“你心里其实已经有答案了”','察']] },
+  { q:'手机相册里最多的是——',
+    o:[['截图：资料、攻略、灵感','谋'],
+       ['风景、天空、路边的花','灵'],
+       ['和人的合照','燃'],
+       ['生活记录、票据、备忘','稳']] },
+  { q:'排了很久的队，前面有人插进来——',
+    o:[['直接开口提醒','冲'],
+       ['看一眼，忍了','和'],
+       ['悄悄跟旁边的人吐槽','察'],
+       ['心里演练了三种说法，一句没说出口','灵']] },
+  { q:'你更喜欢哪种周末——',
+    o:[['出门，去没去过的地方','燃'],
+       ['在家把该做的事做完，心里踏实','稳'],
+       ['一个人待着，什么都不安排','淡'],
+       ['约一两个人，聊到很晚','义']] },
+  { q:'如果只能保留一种能力——',
+    o:[['把想法立刻变成行动','冲'],
+       ['看穿别人没说出口的部分','察'],
+       ['乱局里稳住自己','静'],
+       ['让身边的人觉得舒服','和']] },
+  { q:'你更怕——',
+    o:[['一事无成','冲'],
+       ['被人误解','义'],
+       ['被管住、失去自由','淡'],
+       ['心里空、没意义','灵']] },
+  { q:'别人交代的事和你自己的想法冲突——',
+    o:[['按自己的想法做，做完再说','冲'],
+       ['按对方说的做，但留个记录','谋'],
+       ['找机会商量一个折中','和'],
+       ['先做着，心里另开一条线','察']] },
+  { q:'收到一条很长的消息——',
+    o:[['立刻读完，马上回','义'],
+       ['先扫一眼，等有空认真回','稳'],
+       ['看完不回，心里已经回了','灵'],
+       ['挑重点回一两句','谋']] },
+  { q:'你做事的状态更像——',
+    o:[['一阵猛冲，然后彻底瘫','燃'],
+       ['小步不断，每天都在动','稳'],
+       ['长时间准备，最后一下做完','察'],
+       ['边做边改，越做越来劲','冲']] },
+  { q:'站在陌生城市的街头，你第一件事——',
+    o:[['打开地图，先确认方位','稳'],
+       ['随便挑个方向走','淡'],
+       ['找家店吃点东西','燃'],
+       ['站着看一会儿这里的人','察']] },
+  { q:'你对“规矩”的感觉——',
+    o:[['该有的得守','稳'],
+       ['规矩是给没主意的人准备的','冲'],
+       ['我会守，但心里常问为什么','谋'],
+       ['能绕就绕，别耽误事','淡']] },
+  { q:'你最难忍受的人是——',
+    o:[['磨磨蹭蹭、永远不定的人','冲'],
+       ['说话不算话的人','义'],
+       ['爱打听、爱评价别人的人','察'],
+       ['情绪一上来就炸的人','静']] },
+  { q:'你心里最舒服的时刻是——',
+    o:[['事情一件件被解决','稳'],
+       ['和人聊到忘记时间','燃'],
+       ['一个人，安静的下午','淡'],
+       ['突然想通困扰很久的问题','察']] },
+  { q:'有人给你安排了一条很稳的路——',
+    o:[['走，稳就稳','稳'],
+       ['先试试，但心里留着另一条','谋'],
+       ['谢了，我自己来','冲'],
+       ['走两步再看，走不通就换','淡']] },
+  { q:'你怎么处理“在意”——',
+    o:[['直接说出口','冲'],
+       ['用行动，不明说','义'],
+       ['藏在心里，怕说多了变廉价','灵'],
+       ['装作不在意','淡']] },
+  { q:'最后：如果给你一天完全自由的时间——',
+    o:[['去做一件一直想做的事，立刻出发','冲'],
+       ['约上重要的人，好好吃一顿','义'],
+       ['一个人去山里、海边或图书馆','察'],
+       ['什么都不做，睡到自然醒','淡']] }
+];
+
+/* ===== 3. 12 种结果（只取气质，不评功过） ===== */
+const RESULTS = [
+  { name:'李白', role:'不肯被安排的浪漫主义者',
+    p:[0.70,-1.00,1.10,0.90],
+    why:'你受不了生活只有一种走法。别人在算成本和后果，你已经先上路了。你看上去随性，其实只是不肯把自己交出去。',
+    egg:'你的情绪来得像喷泉，退得像退潮。朋友圈发完三分钟就想删。',
+    slogan:'我的人生，先尽兴再说' },
+  { name:'苏轼', role:'被生活捶过还笑得出来的乐天派',
+    p:[0.15,-0.45,0.15,0.85],
+    why:'你不是没难受过，你只是比别人会活。事砸下来，别人还在生气，你已经在找能吃的、能玩的、能聊的。你身上有种让人放心的松弛。',
+    egg:'你安慰人的方式很怪：先讲个笑话，再问一句“吃了吗”。',
+    slogan:'天塌下来，也先吃口热的' },
+  { name:'王维', role:'安静的审美家',
+    p:[-0.95,-0.50,-0.20,-1.05],
+    why:'你不太爱解释自己。热闹的场合你在，但心里一直留着一块没人的地方。你对光线、气味、声音这些“没用”的东西特别敏感。',
+    egg:'你能记住十年前的某场雨，却记不住昨天开会的重点。',
+    slogan:'我的安静，是自己的一片山林' },
+  { name:'陶渊明', role:'不迎合的自在派',
+    p:[-0.45,0.35,0.85,-0.90],
+    why:'你不是不合群，你是懒得演。别人挤着要的位置，你看一眼就知道自己不要。你宁可少一点，也不愿意别扭一点。',
+    egg:'你的社交电量大概 30%，用完自动关机，谁也找不到你。',
+    slogan:'不合群，是我选的最优解' },
+  { name:'李世民', role:'天生要站出来的人',
+    p:[1.00,0.90,0.00,0.85],
+    why:'场面一乱，你反而清醒。你习惯把人跟事排好，然后推着往前走。别人怕担责任，你怕的是没人拍板。',
+    egg:'你最烦的一句话是“都行”，听见就想替对方把决定做了。',
+    slogan:'乱的地方，交给我' },
+  { name:'刘邦', role:'靠人情走天下的连接者',
+    p:[0.55,-0.60,0.45,1.15],
+    why:'你真正的本事不是自己多能，是知道谁行、还把人对上。你不端架子，跟你共过事的人，都愿意再帮你一次。',
+    egg:'你夸人夸得特别准，被夸的人当场就想替你干活。',
+    slogan:'我的本事，是知道谁有本事' },
+  { name:'霍去病', role:'少年气的冲锋者',
+    p:[1.00,0.45,1.15,0.15],
+    why:'你想事情的时间比做事情的时间短。想到就动，错了再改，你最受不了的是耗在原地。你身上那股不设限的劲，很打动人。',
+    egg:'计划表写得最漂亮，执行起来全靠一股蛮劲。',
+    slogan:'想那么多干嘛，先跑起来' },
+  { name:'卫青', role:'稳到让人放心的实干者',
+    p:[0.90,0.75,-1.00,-0.55],
+    why:'你话不多，但答应的事一定落地。功劳你不抢，麻烦你不躲。你身上有一种“交给他就没事了”的可靠。',
+    egg:'嘴上说“随便”，心里其实已经准备了三套方案。',
+    slogan:'不用喊，我会做完' },
+  { name:'狄仁杰', role:'清醒的理性派',
+    p:[0.20,1.00,-0.70,0.35],
+    why:'别人被情绪推着走的时候，你在找线索。你天生不信“就是这样”，你要问一句凭什么。你冷得有点让人怕，但事后都来谢你。',
+    egg:'听人说话会自动抓时间、地点、矛盾点，像在破案。',
+    slogan:'先别急着哭，把事捋顺' },
+  { name:'李清照', role:'眼里全是细节的敏锐派',
+    p:[-0.10,-1.00,0.35,-0.35],
+    why:'你记得别人说话的停顿，也记得那次被敷衍的语气。你敏感，但你不软：你看得出问题，也敢把它说出来。',
+    egg:'你能从一条消息的标点里，读出对方今天的心情。',
+    slogan:'我嘴上温柔，眼里全是细节' },
+  { name:'关羽', role:'讲义气到有点认死理的人',
+    p:[0.60,-0.70,-0.25,-0.10],
+    why:'你对人分得很清：认下的护到底，不认的客气但有距离。你讲信用，也记仇，但记得更多的是别人对你的好。',
+    egg:'你能原谅对方迟到三次，但忍不了有人在背后说朋友一句。',
+    slogan:'我认的人，我护到底' },
+  { name:'玄奘', role:'一个人也能走到底的专注派',
+    p:[0.60,0.55,0.25,-0.95],
+    why:'你不太需要同行的人。目标一旦定下，路再长你也能一步步挪过去。你安静、固执，心里有一件只属于你自己的事。',
+    egg:'你能在同一个地方坐八小时，别人以为你在发呆，其实你在推进。',
+    slogan:'认准的路，我一个人也走得完' }
+];
+
+/* ===== 4. 维度标准化参数（消除题目选项分布偏差） ===== */
+const MEAN = [0,0,0,0], VSUM = [0,0,0,0];
+QS.forEach(item=>{
+  for(let d=0;d<4;d++){
+    const vals = item.o.map(o=>PAT[o[1]][d]);
+    const m = vals.reduce((a,b)=>a+b,0)/4;
+    MEAN[d] += m/QS.length;
+    VSUM[d] += vals.reduce((a,b)=>a+(b-m)*(b-m),0)/4;
+  }
+});
+
+const state = { i:0, ans:new Array(QS.length).fill(null), lock:false };
+
+/* ===== 5. 渲染答题页 ===== */
+const scStart = document.getElementById('scStart');
+const scQuiz  = document.getElementById('scQuiz');
+const scResult= document.getElementById('scResult');
+const qText=document.getElementById('qText'), qOpts=document.getElementById('qOpts'),
+      qNo=document.getElementById('qNo'), qCount=document.getElementById('qCount'),
+      qFill=document.getElementById('qFill'), qTip=document.getElementById('qTip'),
+      btnPrev=document.getElementById('btnPrev'), btnFinish=document.getElementById('btnFinish');
+
+const LETTERS = ['A','B','C','D'];
+
+function show(el){
+  [scStart,scQuiz,scResult].forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderQ(){
+  const idx = state.i, item = QS[idx];
+  qNo.textContent = 'Q ' + String(idx+1).padStart(2,'0');
+  qCount.textContent = (idx+1) + ' / ' + QS.length;
+  qFill.style.width = ((idx+1)/QS.length*100).toFixed(1) + '%';
+  qText.textContent = item.q;
+
+  qOpts.innerHTML = '';
+  item.o.forEach((opt, k)=>{
+    const div = document.createElement('button');
+    div.type = 'button';
+    div.className = 'opt' + (state.ans[idx]===k ? ' sel' : '');
+    div.innerHTML = '<span class="k">'+LETTERS[k]+'</span><span>'+opt[0]+'</span>';
+    div.addEventListener('click', ()=>choose(k));
+    qOpts.appendChild(div);
+  });
+
+  btnPrev.style.visibility = idx===0 ? 'hidden' : 'visible';
+  const lastDone = idx === QS.length-1 && state.ans[idx] !== null;
+  btnFinish.style.display = lastDone ? 'inline-flex' : 'none';
+  qTip.textContent = idx===QS.length-1 ? '最后一题，选完就能看到结果' : '选一个最像你的，自动进入下一题';
+  // 题目切换的轻微入场动效
+  const card = qText.parentElement;
+  card.style.animation = 'none';
+  void card.offsetWidth;
+  card.style.animation = 'screenIn .38s cubic-bezier(.2,.7,.3,1) both';
+}
+
+function choose(k){
+  if(state.lock) return;
+  state.ans[state.i] = k;
+  const nodes = qOpts.children;
+  for(let n=0;n<nodes.length;n++) nodes[n].classList.toggle('sel', n===k);
+
+  if(state.i === QS.length-1){
+    btnFinish.style.display = 'inline-flex';
+    return;
+  }
+  state.lock = true;
+  setTimeout(()=>{
+    state.i++;
+    state.lock = false;
+    renderQ();
+  }, 330);
+}
+
+btnPrev.addEventListener('click', ()=>{
+  if(state.i>0){ state.i--; state.lock=false; renderQ(); }
+});
+
+/* ===== 6. 计分与匹配 ===== */
+function computeVector(){
+  const s=[0,0,0,0];
+  state.ans.forEach((k,qi)=>{
+    const p = PAT[QS[qi].o[k][1]];
+    for(let d=0;d<4;d++) s[d]+=p[d];
+  });
+  return s.map((v,d)=>(v - QS.length*MEAN[d]) / Math.sqrt(VSUM[d]||1));
+}
+
+let matchCos = 1; // 供结果页展示匹配度
+
+function matchFigure(v){
+  let best = RESULTS[0], bestScore = -Infinity;
+  RESULTS.forEach(r=>{
+    let dot=0,nv=0,np=0;
+    for(let d=0;d<4;d++){ dot += v[d]*r.p[d]; nv += v[d]*v[d]; np += r.p[d]*r.p[d]; }
+    const cos = dot / (Math.sqrt(nv)*Math.sqrt(np) + 1e-9);
+    if(cos > bestScore){ bestScore = cos; best = r; }
+  });
+  matchCos = bestScore;
+  return best;
+}
+
+const AXES = [
+  { pos:'行动派', neg:'审慎派' },
+  { pos:'理性派', neg:'感性派' },
+  { pos:'破格派', neg:'秩序派' },
+  { pos:'外放派', neg:'内守派' }
+];
+
+function renderResult(){
+  const v = computeVector();
+  const r = matchFigure(v);
+
+  document.getElementById('rName').textContent = r.name;
+  document.getElementById('rRole').textContent = r.role;
+  const fit = Math.max(86, Math.min(99, Math.round(86 + matchCos * 13)));
+  document.querySelector('.hero .seal').textContent = '灵魂匹配度 ' + fit + '%';
+  document.getElementById('rWhy').textContent = r.why;
+  document.getElementById('rEgg').textContent = r.egg;
+  document.getElementById('rSlogan').textContent = '「' + r.slogan + '」';
+
+  const box = document.getElementById('rTraits');
+  box.innerHTML = '';
+  AXES.forEach((ax,d)=>{
+    let pct = Math.round(50 + v[d]*18);
+    pct = Math.max(4, Math.min(96, pct));
+    const dominantPositive = pct >= 50;
+    const show = dominantPositive ? pct : 100 - pct;
+
+    const el = document.createElement('div');
+    el.className = 'trait';
+    el.innerHTML =
+      '<div class="rowline">' +
+        '<span class="l'+(dominantPositive?' on':'')+'">'+ax.pos+(dominantPositive?'<em>'+show+'%</em>':'')+'</span>' +
+        '<span class="r'+(!dominantPositive?' on':'')+'">'+ax.neg+(!dominantPositive?'<em>'+show+'%</em>':'')+'</span>' +
+      '</div>' +
+      '<div class="bar'+(dominantPositive?'':' rev')+'"><b></b></div>';
+    box.appendChild(el);
+    requestAnimationFrame(()=>{ el.querySelector('b').style.width = show + '%'; });
+  });
+
+  show(scResult);
+}
+
+/* ===== 7. 提示条 ===== */
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('on'), 2100);
+}
+
+/* ===== 8. 复制分享 ===== */
+function copyShare(){
+  const r = matchFigure(computeVector());
+  const text = '我测出来是【' + r.name + '】——' + r.role + '\n' + '「' + r.slogan + '」\n你也来测测看，你的灵魂对应哪位历史人物？';
+  const done = ()=>toast('已复制，去发给朋友吧');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done));
+  } else { fallbackCopy(text,done); }
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('复制失败，可以手动截图'); }
+  document.body.removeChild(ta);
+}
+
+/* ===== 9. 流程控制 ===== */
+function startTest(){
+  state.i = 0;
+  state.ans = new Array(QS.length).fill(null);
+  state.lock = false;
+  renderQ();
+  show(scQuiz);
+}
+
+document.getElementById('btnStart').addEventListener('click', startTest);
+btnFinish.addEventListener('click', ()=>{
+  if(state.ans.includes(null)){
+    const miss = state.ans.findIndex(a=>a===null);
+    state.i = miss; renderQ();
+    toast('还有题没选哦，已跳回第 ' + (miss+1) + ' 题');
+    return;
+  }
+  renderResult();
+});
+document.getElementById('btnAgain').addEventListener('click', ()=>{
+  startTest();
+  toast('重新开始，这次凭第一反应');
+});
+document.getElementById('btnCopy').addEventListener('click', copyShare);
+
+/* 键盘 1-4 快速作答 */
+document.addEventListener('keydown', e=>{
+  if(!scQuiz.classList.contains('on')) return;
+  const n = parseInt(e.key,10);
+  if(n>=1 && n<=4) choose(n-1);
+});
+</script>
+</body>
+</html>
+
